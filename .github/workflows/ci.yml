@@ -37,10 +37,14 @@ jobs:
           output-dir: out-clean
           fail-on-unverified: "true"
       - name: Verify PASS outputs & generated artifacts
+        env:
+          OUT_TRIGGERED: ${{ steps.cbam_ok.outputs.cbam-triggered }}
+          OUT_MISSING: ${{ steps.cbam_ok.outputs.missing-verified-lines }}
+          OUT_VAL_ERRS: ${{ steps.cbam_ok.outputs.validation-errors }}
         run: |
-          test "${{ steps.cbam_ok.outputs.cbam-triggered }}" = "true"
-          test "${{ steps.cbam_ok.outputs.missing-verified-lines }}" = "0"
-          test "${{ steps.cbam_ok.outputs.validation-errors }}" = "0"
+          test "${OUT_TRIGGERED}" = "true"
+          test "${OUT_MISSING}" = "0"
+          test "${OUT_VAL_ERRS}" = "0"
           test -f out-clean/cbam-report.json
           test -f out-clean/cbam-report.csv
           test -f out-clean/cbam-summary.xml
@@ -61,10 +65,14 @@ jobs:
           output-dir: out-risk
           fail-on-unverified: "false"
       - name: Verify markup quantification & live RED exit=1 gate
+        env:
+          OUT_TRIGGERED: ${{ steps.cbam_risk.outputs.cbam-triggered }}
+          OUT_MISSING: ${{ steps.cbam_risk.outputs.missing-verified-lines }}
+          OUT_SAVINGS: ${{ steps.cbam_risk.outputs.remaining-savings-eur }}
         run: |
-          test "${{ steps.cbam_risk.outputs.cbam-triggered }}" = "true"
-          test "${{ steps.cbam_risk.outputs.missing-verified-lines }}" = "3"
-          node -e 'if (!(Number("${{ steps.cbam_risk.outputs.remaining-savings-eur }}") > 0)) process.exit(1);'
+          test "${OUT_TRIGGERED}" = "true"
+          test "${OUT_MISSING}" = "3"
+          node -e 'if (!(Number(process.env.OUT_SAVINGS) > 0)) process.exit(1);'
           set +e
           node src/cli.js --input examples/unverified_markup_risk.csv --year 2027 --mode gross --fail-on-unverified true --output-dir out-red
           rc=$?
