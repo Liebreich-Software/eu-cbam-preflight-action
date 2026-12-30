@@ -1,5 +1,5 @@
 name: "EU CBAM Definitive Regime Pre-Flight Audit"
-description: "Zero-egress Reg. (EU) 2023/956 & Omnibus 2025/2083 (50t rule + 2026-2028+ default markups) CBAM exposure CI gate — 0 deps, CWE-1236 CSV, XML summary."
+description: "Zero-egress EU CBAM 2023/956 & Omnibus 50t rule CI pre-flight gate with default markups, CSV & XML output."
 author: "Liebreich Software"
 branding:
   icon: "globe"
