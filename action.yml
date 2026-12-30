@@ -1,0 +1,66 @@
+name: "EU CBAM Definitive Regime Pre-Flight Audit"
+description: "Zero-egress Reg. (EU) 2023/956 & Omnibus 2025/2083 (50t rule + 2026-2028+ default markups) CBAM exposure CI gate — 0 deps, CWE-1236 CSV, XML summary."
+author: "Liebreich Software"
+branding:
+  icon: "globe"
+  color: "green"
+inputs:
+  input-file:
+    description: "Path to customs / BOM CSV/TSV/semicolon file inside workspace (CN code, description, origin ISO-2, quantity, verified SEE, origin carbon price)."
+    required: true
+  reporting-year:
+    description: "CBAM reporting year (2026..2034). Governs phase-in factor and default-value markup (+10% in 2026, +20% in 2027, +30% in 2028+, +1% fertilisers)."
+    required: false
+    default: "2026"
+  ets-price-eur:
+    description: "Assumed EU ETS certificate price in EUR per tCO2e (default: 80)."
+    required: false
+    default: "80"
+  exposure-mode:
+    description: "'phase_in' (Art. 31 phased obligation) or 'gross' (100% unphased exposure)."
+    required: false
+    default: "phase_in"
+  output-dir:
+    description: "Output directory inside workspace for cbam-report.json, CWE-1236 cbam-report.csv, cbam-summary.xml, and Markdown summary."
+    required: false
+    default: "cbam-preflight-audit"
+  fail-on-unverified:
+    description: "Exit code 1 if any active CBAM import line lacks verified supplier SEE and falls into punitive default-value markup."
+    required: false
+    default: "false"
+  fail-on-errors:
+    description: "Exit code 2 if any row has an invalid CN code or negative/invalid quantity."
+    required: false
+    default: "true"
+  write-summary:
+    description: "Append CBAM exposure & verified-SEE savings table to $GITHUB_STEP_SUMMARY."
+    required: false
+    default: "true"
+outputs:
+  cbam-triggered:
+    description: "'true' if CBAM obligation is triggered (>= 50t Annex I mass OR any Hydrogen/Electricity import), else 'false'."
+  mass-threshold-exceeded:
+    description: "'true' if cumulative Annex I mass-eligible tonnage >= 50.0 tonnes (Omnibus Reg. (EU) 2025/2083)."
+  total-mass-tonnes:
+    description: "Cumulative Annex I mass-eligible import tonnage (excluding EU-27/EFTA origins and out-of-scope goods)."
+  missing-verified-lines:
+    description: "Number of active CBAM import lines lacking verified supplier SEE (subject to default-value markup)."
+  validation-errors:
+    description: "Number of rows with CN-code or numeric validation errors."
+  current-exposure-eur:
+    description: "Estimated current CBAM certificate exposure (EUR)."
+  default-only-exposure-eur:
+    description: "Counterfactual exposure (EUR) if all active lines fell back to punitive default values."
+  avoided-by-actuals-eur:
+    description: "EUR already saved by supplied verified actual SEE values."
+  remaining-savings-eur:
+    description: "Additional EUR savings unlocked by collecting verified supplier SEE for remaining unverified lines."
+  json-report-path:
+    description: "Path to generated cbam-report.json."
+  csv-report-path:
+    description: "Path to generated CWE-1236-safe cbam-report.csv."
+  xml-report-path:
+    description: "Path to generated XML-escaped cbam-summary.xml."
+runs:
+  using: "node20"
+  main: "src/index.js"

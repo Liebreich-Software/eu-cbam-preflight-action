@@ -1,0 +1,32 @@
+{
+  "name": "eu-cbam-preflight-action",
+  "version": "1.0.0",
+  "description": "Zero-egress EU CBAM Definitive Regime (Reg. (EU) 2023/956, Omnibus 2025/2083 50t rule, 2025/2621 default markups) GitHub Action & CLI — 0 runtime deps, CWE-1236 safe CSV, workspace-jailed.",
+  "main": "src/index.js",
+  "bin": {
+    "eu-cbam-preflight": "./src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test tests/cbam_action.test.mjs"
+  },
+  "keywords": [
+    "eu-cbam",
+    "cbam",
+    "carbon-border-adjustment",
+    "reg-2023-956",
+    "omnibus-2025-2083",
+    "github-action",
+    "zero-egress",
+    "customs-compliance"
+  ],
+  "author": "Liebreich Software <support@liebreichsoftware.com>",
+  "license": "Apache-2.0",
+  "homepage": "https://liebreichsoftware.com/tools/eu-cbam-certificate-validator/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Liebreich-Software/eu-cbam-preflight-action.git"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

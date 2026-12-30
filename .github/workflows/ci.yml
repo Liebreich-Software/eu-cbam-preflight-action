@@ -1,0 +1,73 @@
+name: CI — EU CBAM Definitive Regime Pre-Flight Action
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit, Jail & Security Tests (Node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run RED -> GREEN test suite (0 dependencies)
+        run: npm test
+
+  clean-verified-pass:
+    name: Action E2E — Verified Actuals PASS (fail-on-unverified=true)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local action on verified industrial imports
+        id: cbam_ok
+        uses: ./
+        with:
+          input-file: examples/verified_industrial_pass.csv
+          reporting-year: "2026"
+          ets-price-eur: "80"
+          exposure-mode: phase_in
+          output-dir: out-clean
+          fail-on-unverified: "true"
+      - name: Verify PASS outputs & generated artifacts
+        run: |
+          test "${{ steps.cbam_ok.outputs.cbam-triggered }}" = "true"
+          test "${{ steps.cbam_ok.outputs.missing-verified-lines }}" = "0"
+          test "${{ steps.cbam_ok.outputs.validation-errors }}" = "0"
+          test -f out-clean/cbam-report.json
+          test -f out-clean/cbam-report.csv
+          test -f out-clean/cbam-summary.xml
+
+  unverified-markup-red-gate:
+    name: Action E2E — Unverified Default Markup & RED Gate Proof
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run local action on unverified imports (report mode)
+        id: cbam_risk
+        uses: ./
+        with:
+          input-file: examples/unverified_markup_risk.csv
+          reporting-year: "2027"
+          ets-price-eur: "85"
+          exposure-mode: gross
+          output-dir: out-risk
+          fail-on-unverified: "false"
+      - name: Verify markup quantification & live RED exit=1 gate
+        run: |
+          test "${{ steps.cbam_risk.outputs.cbam-triggered }}" = "true"
+          test "${{ steps.cbam_risk.outputs.missing-verified-lines }}" = "3"
+          node -e 'if (!(Number("${{ steps.cbam_risk.outputs.remaining-savings-eur }}") > 0)) process.exit(1);'
+          set +e
+          node src/cli.js --input examples/unverified_markup_risk.csv --year 2027 --mode gross --fail-on-unverified true --output-dir out-red
+          rc=$?
+          set -e
+          echo "RED unverified gate exit code: $rc"
+          test "$rc" -eq 1
