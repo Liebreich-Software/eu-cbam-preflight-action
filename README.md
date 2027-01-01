@@ -2,6 +2,7 @@
 
 [![CI — EU CBAM Definitive Regime Pre-Flight Action](https://github.com/Liebreich-Software/eu-cbam-preflight-action/actions/workflows/ci.yml/badge.svg)](https://github.com/Liebreich-Software/eu-cbam-preflight-action/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Install%20Action-238636.svg)](https://github.com/marketplace/actions/eu-cbam-definitive-regime-pre-flight-audit)
 
 > **EU CBAM Definitive Regime (`Reg. (EU) 2023/956`, Omnibus `Reg. (EU) 2025/2083`, Implementing `Reg. (EU) 2025/2621`)**
 > Automated customs/BOM CI pre-flight validator quantifying **50-tonne Omnibus mass exemptions**, **zero-threshold Hydrogen & Electricity triggers**, **2026 (`+10%`) / 2027 (`+20%`) / 2028+ (`+30%`)** punitive default-value markups (with statutory flat `+1%` Fertilisers exception), and exact **EUR savings from verified supplier SEE** — **100% local zero-egress Node.js 20**, **zero runtime npm dependencies**, **workspace-jailed (`fs.realpathSync`)**, **CWE-1236 safe CSV**, and **XML-escaped summary**.
